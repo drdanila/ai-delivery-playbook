@@ -62,3 +62,49 @@ to stop relearning the same thing.
 - **Why:** Each new project re-makes the last one's mistakes unless the conclusions travel.
 - **How to apply:** Maintain a file exactly like this one. When you start a new project, read it
   before writing code.
+
+## 11. A sub-agent's "done" is a claim, not a result
+- **Why:** A side session reported a task finished while two tests were red, and another was still
+  committing in the same checkout. The report read fine. The repository disagreed.
+- **How to apply:** Before passing "done" on, read the diff, check `git status` and `git log`, and
+  run the tests yourself. Red tests or uncommitted work mean not done.
+
+## 12. One checkout, one writer
+- **Why:** Two sessions edited the same file in a shared working tree. `git add <file>` took the
+  whole file, so one commit carried the other session's unfinished change. Nothing was lost, but
+  the history was wrong and the main branch was briefly inconsistent.
+- **How to apply:** Give every writing agent its own worktree. If a checkout must be shared, diff
+  each file right before committing and stage only what is yours.
+
+## 13. Fix the interfaces before the fan-out
+- **Why:** Parallel agents produced modules whose signatures matched and whose meanings did not:
+  a different vocabulary for alert levels, a different idea of who owns the shared cursor.
+- **How to apply:** One agent defines the contracts first (domain types, storage, interfaces) and
+  nobody edits them afterwards. Then fan out. Budget time for joining the pieces.
+
+## 14. Clean up after the merge, or pay for it later
+- **Why:** Thirty worktrees from merged branches sat on disk for weeks, each with its own
+  dependencies and build output. Together they took 25 GB, most of the project folder.
+- **How to apply:** Removing the worktree and the branch is the last step of a stage, not an
+  optional one. Turn on "delete branch on merge" on the host.
+
+## 15. Test a prompt with a live request
+- **Why:** Two prompt bugs passed offline tests and failed on the first real input. The model
+  could not count weekdays (asked on a Saturday for "Monday", it returned Tuesday), and a merged
+  "correct and classify" prompt silently stopped correcting.
+- **How to apply:** After every prompt change, send a real request with a known-bad input and read
+  the output. Give the model a ready answer to pick from (a calendar for the week) instead of
+  asking it to compute one.
+
+## 16. Automation nobody uses still costs
+- **Why:** An agent framework installed "just in case" ran a hook on every tool call and loaded
+  about a hundred agent definitions and as many commands into every session. Its output was noise,
+  and the real work never used it.
+- **How to apply:** Review the always-loaded surface every few months: instructions, hooks, agent
+  and command definitions, connected tools. Remove what the last month of work did not touch.
+
+## 17. What lives only in an app's settings will be lost
+- **Why:** The prompts of four scheduled routines existed only in an application folder. When the
+  project was shut down the folder was empty and the text could not be recovered.
+- **How to apply:** Prompts, agent configs and schedules go in the repository, next to the code
+  they drive.
