@@ -117,3 +117,65 @@ to stop relearning the same thing.
 - **How to apply:** Commit the contracts before the fan-out and set `worktree.baseRef` to `head`.
   List the env files in `.worktreeinclude`. Restrict a sub-agent through its `tools` list and deny
   rules, not through its mode. `ask` rules prompt in every mode: keep them for owner gates only.
+
+## 19. Let a skeptic attack the plan before anyone builds
+- **Why:** An independent critic read the first plan of a seven-wave multi-agent build and found
+  14 defects, two of them blockers: the safety locks could be bypassed through `make` and a second
+  HTTP library, and sub-agents lose `cd` between shell calls. Each would have cost a wave to find.
+- **How to apply:** Before the first fan-out, give the plan to a reviewer with no stake in it and
+  ask for blockers only. Check the points it disputes against the docs yourself.
+
+## 20. Probe the real data before fixing targets and contracts
+- **Why:** A short probe of the real source showed 60 groups where the spec assumed 6, and showed
+  that the 90% coverage target was capped by the open data, not by the matching code. Both were
+  product decisions. Found after the build, they would have meant reworking contracts and the UI.
+- **How to apply:** Probe the real input first and record only aggregates. Every surprise that
+  changes scope goes to the owner as a question before the contracts are frozen.
+
+## 21. Guard a dangerous action with several independent locks, and prove they work
+- **Why:** Agents must never call a third-party site that could ban the owner's IP. One lock is one
+  bug away from failing. Five layers held through seven waves: sandbox network deny, a hook that
+  fails closed, per-role tool lists, a live flag in code, and a test fixture that blocks the client.
+  A deliberately denied canary domain showed at any time that the sandbox was really on.
+- **How to apply:** Layer the locks so each one catches what the previous one misses. Make hooks
+  fail closed: an error inside the hook means deny. Keep a canary command that must fail.
+
+## 22. A guard that refuses quietly loses work
+- **Why:** The write guard let a role write only into worktrees named `wN-<role>`. One worktree was
+  named `w6b-web`, so the agent saved its commits to a temp folder instead. The folder was cleaned
+  up, and the wave's fix was gone.
+- **How to apply:** Generate names in code instead of typing them. A refusal states the reason and
+  the expected value. After a wave, check that every role's branch actually has its commits.
+
+## 23. If the agents' sandbox cannot run a check, build one that can
+- **Why:** The browser tests needed a local port, and the sandbox forbids binding one, so they never
+  ran in the agent loop. The first real render found three layout defects; one hid the map's
+  license attribution. A render check through request interception, with no port, then ran on
+  every wave.
+- **How to apply:** For each check, ask where it actually runs. A check that "needs a normal
+  terminal" runs rarely. Find a variant that works inside the sandbox.
+
+## 24. A red main is an incident
+- **Why:** One shellcheck warning turned CI red and nobody fixed it. For seven weeks every PR showed
+  a failure that "wasn't ours", which is exactly how a real failure gets waved through.
+- **How to apply:** Fix a red main the same day, or quarantine the test with a dated note. Never
+  merge on top of red without naming the old failure.
+
+## 25. Push main at the end of every session
+- **Why:** Three commits with key decisions sat only on the laptop's `main` for seven weeks while
+  the remote moved on. The record existed in one copy.
+- **How to apply:** End every session with a push or a PR. A commit that exists only locally is not
+  saved.
+
+## 26. Keep a teardown list from day one
+- **Why:** Closing a project meant hunting down three scheduled jobs (one mid-run), a public site
+  that kept showing stale data, a heartbeat alert and tokens in an env file. Nothing listed them in
+  one place.
+- **How to apply:** Keep a section "what runs outside the repo" in `PROJECT_CONTEXT.md`: schedules,
+  hosts, domains, alerts, accounts, where the secrets are. Shutting down becomes a checklist.
+
+## 27. A laptop is not a server
+- **Why:** The nightly job was set for 03:00 local time, the exact hour the clocks change twice a
+  year. Later the laptop slept in the middle of a run, and the public data stayed a day old.
+- **How to apply:** Keep daily jobs out of the clock-change hours. Run unattended work on a server,
+  or at least wake the machine before the job and alert when it misses its window.
