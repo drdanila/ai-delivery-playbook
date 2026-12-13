@@ -108,3 +108,12 @@ to stop relearning the same thing.
   project was shut down the folder was empty and the text could not be recovered.
 - **How to apply:** Prompts, agent configs and schedules go in the repository, next to the code
   they drive.
+
+## 18. Check what the agent settings really do
+- **Why:** Three settings behaved differently from what their names suggest. In auto mode a
+  sub-agent's `permissionMode` is ignored, so the "read-only" reviewer was read-only by its prompt
+  alone. A sub-agent's worktree was cut from the default branch, not from the stage branch, so it
+  could not see contracts committed there. New worktrees started without the gitignored env files.
+- **How to apply:** Commit the contracts before the fan-out and set `worktree.baseRef` to `head`.
+  List the env files in `.worktreeinclude`. Restrict a sub-agent through its `tools` list and deny
+  rules, not through its mode. `ask` rules prompt in every mode: keep them for owner gates only.
