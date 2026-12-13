@@ -11,7 +11,8 @@
 - **Frontend:** <stack — framework, language, build tool, platform(s)>
 - **Backend:** <stack — runtime, host, key endpoints>
 - **Data / auth:** <datastore, auth provider, hosting>
-- **Topology:** `UI → Service → Data/API` (see Rule 5/6). Deep dive: `ARCHITECTURE.md`.
+- **Topology:** <`UI → Service → Data/API` for an app; the parts and what flows between them for a
+  service>. Deep dive: `ARCHITECTURE.md`.
 
 ## Main services
 | Service | Responsibility |
@@ -31,6 +32,9 @@
 
 ## Pending / next
 - <…>
+
+## In flight
+<Open branches and pull requests, and what each is waiting for. Remove lines as they merge.>
 
 ## Known issues & technical debt
 <1–3 lines + pointer to `TECH_DEBT.md` for the full backlog.>

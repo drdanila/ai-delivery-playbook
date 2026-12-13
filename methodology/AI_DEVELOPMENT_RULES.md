@@ -1,184 +1,89 @@
 # AI_DEVELOPMENT_RULES.md
 
-> Generic, product-agnostic development methodology. Project-specific rules, practices, and
-> features belong in a per-project `CLAUDE.md` (auto-loaded each session). Current state lives in
-> [`PROJECT_CONTEXT.md`](../templates/PROJECT_CONTEXT.md); the debt backlog in
-> [`TECH_DEBT.md`](../templates/TECH_DEBT.md).
+> The core rules. They apply to any stack. Rules that only make sense for one kind of project
+> live in a profile: [UI app](PROFILE_UI_APP.md) or [service / data pipeline](PROFILE_SERVICE.md).
+> How a task moves from request to merged change is in [DELIVERY_CYCLE.md](DELIVERY_CYCLE.md).
+>
+> A project's `CLAUDE.md` names the profile it follows. A session reads the core and that one
+> profile, not everything.
 
-## Project Mission
+## What we optimize for
 
-Every project that adopts this methodology optimizes for long-term growth, maintainability, and
-scalability. Primary objectives:
+Predictable delivery, an architecture the next session can understand, and debt that is written
+down instead of carried silently. Speed matters less than not having to redo the work.
 
-1. Fast, predictable feature delivery.
-2. Predictable architecture.
-3. Minimal technical debt.
-4. Easy onboarding for future sessions (human or AI).
-5. Deterministic business logic.
-6. Efficient token / context usage.
+## Core rules
 
-Every new development session must start by reading and following this document.
+### 1. Look before you build
+Before adding a function, module or dependency, search for one that already does the job. Extend
+what exists. Duplicates drift apart and double the maintenance.
 
----
+### 2. Keep the architecture
+Do not rewrite working modules, replace patterns, move folders or add a framework unless the task
+asks for it. If a structural change is needed, say why, what it buys, what it risks and what has
+to migrate, and get agreement first.
 
-# Development Principles
+### 3. Deterministic logic stays deterministic
+Most products have a small core that must give the same answer every time: pricing, scoring,
+eligibility, tax, unit conversion, a parser, a matching rule.
 
-## Rule 1: Think Before Coding
-Before implementing any feature: analyze the existing architecture, search for reusable
-components / services / business logic, and avoid creating duplicates. **Always prefer extension
-over replacement.**
+- Write it as a pure function with no I/O, framework, network or database.
+- Unit-test it directly, including boundaries and invariants. Make those tests a merge gate.
+- Do not change it without an explicit request, and change it tests-first.
 
-## Rule 2: Preserve Architecture
-Never rewrite working modules without a request, replace patterns without justification, reshuffle
-folders arbitrarily, or introduce new frameworks on a whim. Every architectural change must state:
-*why it's needed, the benefits, the risks, and the migration impact.*
+### 4. The model explains, it does not invent
+Numbers and facts come from the deterministic layer or from data. A language model may summarize,
+rephrase or personalize a value. It never originates one. When a model's output is stored or shown
+as fact, there is a check between the model and the store.
 
-## Rule 3: Component-Driven Development
-UI is built from reusable components. Before creating a Button, Input, Modal, Card, Form, Loader,
-Notification, Dialog, Badge, or Select — **search for an existing implementation. If it exists, use
-it.** Do not create duplicates.
+### 5. Types at the boundaries
+Typed inputs and outputs for every service and API response. No untyped escape hatch where the
+type is known. Data from outside (network, files, user input, environment) is validated where it
+enters.
 
-## Rule 4: Feature-Based Structure
-Organize code by business domain, not by file kind:
+### 6. No silent failure
+Every operation that can fail reports it: to the user, to a log, or to a status the owner can
+check. An empty result and a failed call must look different.
 
-```
-/features
-  /auth
-  /<domain-a>
-  /<domain-b>
-/shared
-  /ui
-  /api
-  /hooks
-  /utils
-  /types
-```
+### 7. Secrets and identifiers stay out of the repo
+Keys, tokens and credentials come from environment or a secret store, separated per environment.
+Project ids, account ids and signing material stay out of public docs even when they are not
+strictly secret.
 
-Avoid dumping logic into generic `components/`, `pages/`, or `utils/` buckets.
+### 8. Experiments do not touch production
+Keep a place to try things that is not production: a separate backend project, a staging
+deployment, or at minimum a dry-run mode and a copy of the data. Destructive operations on live
+data need the owner's explicit word each time.
 
-## Rule 5: Business Logic Never Lives In UI
-Components display data only. They must never contain calculation formulas, API logic, or database
-logic. All calculations belong to services.
+### 9. Names mean one thing
+Before adding a table, collection or field, check the schema. One meaning, one name. No
+`userName` / `username` / `fullName` for the same thing.
 
-## Rule 6: Service Layer
-All business logic lives in services (`<domain>Service`). The dependency direction is always:
+### 10. Docs change with the code
+A change that alters behavior or structure updates the docs in the same pull request. The minimum
+set is `PROJECT_CONTEXT.md` (current state, about 1000 words) and `TECH_DEBT.md` (dated backlog).
+Deep-dive docs are added when a part of the system needs more than a paragraph.
 
-```
-UI → Service → Database / API        (never UI → Database)
-```
+### 11. Prefer what exists over training your own
+In order: an existing API, an existing dataset, an existing model. Fine-tuning or custom training
+only after writing down why those were not enough.
 
-## Rule 7: LLM Safety Rules
-The LLM must **never invent** numerical or factual values — calculated metrics, statistics, money,
-quantities. **All numbers come from deterministic calculations.** The LLM may only *explain,
-summarize, personalize, or simplify* values that the deterministic layer produced.
+## Context discipline
 
-## Rule 8: Type Safety
-Always create interfaces and types; avoid `any`. Every API response is typed; every service has a
-typed input and output.
+Context is a budget. Spend it on the task.
 
-## Rule 9: Error Handling
-Every feature handles all four states: **loading, success, empty, error.** Never leave users with a
-silent failure.
+- Read `PROJECT_CONTEXT.md` and `TECH_DEBT.md`, then only the modules the task touches.
+- Do not restate the project back to the user. Do not scan unrelated code.
+- Keep always-loaded instructions short. Anything loaded into every session costs every session,
+  so reference material belongs in files that are opened on demand.
+- Edit existing files before creating new ones.
 
-## Rule 10: Logging
-Log important operations — authentication, onboarding, payments/subscriptions, core calculations,
-API failures. Prefer structured logs.
+## Reporting
 
-## Rule 11: Security
-Never expose API keys, secrets, or environment values; never hardcode credentials. Always use
-environment variables, separated per environment.
+After a task, say three things: what changed, what was verified and how, and what was not
+verified. Add risks or follow-ups only when there are real ones. A fixed six-section report for
+every change trains the reader to skip it.
 
-## Rule 12: Stage and Production Separation
-Maintain distinct **stage** and **production** environments — separate backend projects, API
-endpoints, analytics, and configuration. Never deploy experimental work directly to production.
+## Golden rule
 
-## Rule 13: Database Discipline
-Before creating a collection / table / field, check the existing schema. Don't introduce synonyms
-(`userName` / `username` / `name` / `fullName`) for the same meaning. Use consistent naming.
-
-## Rule 14: Documentation First
-Whenever architecture changes, update the docs in the same change. Minimum doc set:
-
-* `ARCHITECTURE.md`
-* `DATA_MODEL.md`
-* `DEPLOYMENT.md`
-* `<DOMAIN>_LOGIC.md` (one per locked/critical business-logic area)
-
-Documentation must stay synchronized with the implementation.
-
-## Rule 15: Open Source Before Custom Training
-Prefer, in order: existing APIs → existing datasets → existing models. Only then consider
-fine-tuning or custom training — and explain why the existing solutions are insufficient.
-
----
-
-# Deterministic Business Logic (the pattern Rule 7 protects)
-
-Most products have a small core of **deterministic logic** that must produce the same output every
-time and must never be "improvised" by an LLM — pricing, scoring, eligibility, tax/VAT, unit
-conversions, a domain formula. Treat that core as **locked**:
-
-- Implement it as a **pure function** — no I/O, no framework, no network, no DB — so it is trivially
-  unit-testable and can't regress silently.
-- **Unit-test it directly**, including boundaries and invariants. It guards what gets written to
-  production data.
-- **Do not change a locked formula without an explicit request.** The LLM may present, explain, or
-  personalize the result, but the numbers come only from this function.
-
-*(Example shape: a `calculateTargets(input)` selector that takes typed user input and returns typed
-outputs via a fixed formula with fixed coefficients — extracted, locked, and tested.)*
-
----
-
-# Token / Context Optimization
-
-At the start of every session:
-
-1. Read this document.
-2. Read the architecture documentation.
-3. Summarize project state in **< 300 words**.
-4. Identify only the affected modules.
-5. Avoid scanning unrelated code.
-6. Reuse existing code wherever possible.
-7. Minimize generated code.
-8. Modify existing files before creating new ones.
-
----
-
-# Development Workflow
-
-For every task:
-
-1. Understand the request.
-2. Analyze the existing implementation.
-3. Identify reusable components.
-4. Create an implementation plan.
-5. Implement.
-6. **Validate.** For any UI-affecting change this includes **self-verification in a real
-   browser/device** — launch the app, walk the changed flow, screenshot it, and confirm the
-   loading / empty / error / success states render. *A green build/test run is not sufficient for
-   visual features.*
-7. Update documentation.
-8. Provide a final report.
-
----
-
-# Required Final Report Format
-
-After every completed task: **(1) Summary · (2) Changed files · (3) Architecture impact ·
-(4) Risks · (5) Manual testing steps · (6) Future improvements.**
-
----
-
-# Project Memory
-
-At the end of every major task, update `PROJECT_CONTEXT.md` (≤1000 words): current architecture,
-main services, data model, completed features, pending features, known issues, technical debt,
-environment configuration. This file is the primary context source for the next session.
-
----
-
-# Golden Rule
-
-Do not optimize for speed. Optimize for **predictability, maintainability, scalability,
-reusability, low technical debt, and long-term product growth.**
+When speed and predictability pull in different directions, choose predictability.

@@ -2,7 +2,8 @@
 
 > **Read this at the start of every session.** It is auto-loaded into context.
 > This file holds the **<PROJECT>-specific rules, practices, and features**. Generic methodology:
-> [AI_DEVELOPMENT_RULES.md](docs/AI_DEVELOPMENT_RULES.md). Current state:
+> the core [AI_DEVELOPMENT_RULES.md](docs/AI_DEVELOPMENT_RULES.md) plus one profile,
+> **<UI app | service>** (`PROFILE_UI_APP.md` or `PROFILE_SERVICE.md`). Current state:
 > [PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md). Debt backlog: imported at the bottom from
 > [TECH_DEBT.md](docs/TECH_DEBT.md).
 
@@ -11,7 +12,21 @@
 2. **Review the tech-debt backlog** (imported below). For **each open item**, decide:
    - **Address now** if you're already touching that area, or it's cheap and reduces risk.
    - **Defer** otherwise — and record the decision + date in `TECH_DEBT.md`.
-3. Only then start the task. After a major task, update `PROJECT_CONTEXT.md` and log any new debt.
+3. Run the tests and the linter once: `<test command>` · `<lint command>`.
+4. Only then start the task. After a major task, update `PROJECT_CONTEXT.md` and log any new debt.
+
+## How we deliver
+- One stage = one branch `<prefix>/<stage>` from `main` = one pull request. Merge and deploy only
+  on the owner's word.
+- A stage with several agents starts with a [stage contract](docs/STAGE_CONTRACT.md): fixed
+  interfaces and one owner per file. Each writing agent works in its own worktree.
+- Docs change in the same pull request. After the merge, remove the worktree and the branch.
+- Full description: `DELIVERY_CYCLE.md` in the playbook.
+
+## Never
+- <read or print secret files: `.env*`, keystores, token stores>
+- <delete data, volumes or backups without the owner's word>
+- <anything else that is off-limits in this project>
 
 ## Project rules (<PROJECT>-specific)
 - **Business logic lives in services only.** Screens/components display data — no formulas, no DB
@@ -36,8 +51,7 @@
 - Typed inputs/outputs; avoid `any`. Every feature handles loading / empty / error / success.
 - **Self-verify visual features in a real browser/device before reporting done.**
 - Log important operations (auth, onboarding, core calc, API failures).
-- Final report after a major task: summary, changed files, architecture impact, risks, manual test
-  steps, future improvements.
+- Report after a task: what changed, what was verified and how, what was not verified.
 - **Record big developments in `CHANGELOG.md`** under **[Unreleased]**; rename to a version + date
   when the work merges.
 
