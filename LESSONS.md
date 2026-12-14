@@ -179,3 +179,20 @@ to stop relearning the same thing.
   year. Later the laptop slept in the middle of a run, and the public data stayed a day old.
 - **How to apply:** Keep daily jobs out of the clock-change hours. Run unattended work on a server,
   or at least wake the machine before the job and alert when it misses its window.
+
+## 28. A new deploy step is proven by its second run
+- **Why:** A CI job moved the `deploy` branch, and the server pulled it on a schedule. On the first
+  run the branch did not exist, so the push simply created it. From then on the shallow clone in CI
+  lacked the old `deploy` commit, and git rejected every push ("fetch first"). Two merged PRs never
+  reached the server. It came out only when someone checked which commit the server was running.
+- **How to apply:** Creating a thing and updating it are different paths. After adding a deploy or
+  sync step, let it run twice, and both times check that the target really moved: the branch, the
+  commit on the server, the version users see.
+
+## 29. A check guards only the steps after it, in the job that has the thing
+- **Why:** A "does the image start" check sat in the deploy job, after the push. The image was built
+  in another job, so the check failed on every run, and by then the branch had already moved. It
+  stopped nothing. Both runs were red for different reasons, which is easy to read as one known
+  problem (see lesson 24).
+- **How to apply:** Put a check in the same job as the thing it checks, and before the step it must
+  block. For each check ask: if this fails, what does not happen?
